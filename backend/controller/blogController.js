@@ -1,13 +1,14 @@
-const { log } = require("console");
 const Blog = require("../models/blog");
 
 const createBlog = async (req, res) => {
   try {
-    const { title, content, tags } = req.body;
+    const { title, content, tags, image } = req.body;
+
     const newBlog = new Blog({
       title,
       content,
       tags,
+      image,
       author: req.user,
     });
     await newBlog.save();
@@ -53,10 +54,11 @@ const updateBlog = async (req, res) => {
         .json({ message: "Not authorized to update this blog" });
     }
 
-    const { title, content, tags } = req.body;
+    const { title, content, tags, image } = req.body;
     blog.title = title || blog.title;
     blog.content = content || blog.content;
     blog.tags = tags || blog.tags;
+    blog.image = image || blog.image;
     await blog.save();
     res.status(200).json(blog);
   } catch (err) {

@@ -126,9 +126,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const createBlog = async (title: string, content: string, tags: string[]) => {
+  const createBlog = async (
+    title: string,
+    content: string,
+    tags: string[],
+    image: string
+  ) => {
     try {
-      await api.post("/blogs/", { title, content, tags });
+      await api.post("/blogs/", { title, content, tags, image });
       toast.success("Blog created");
       fetchBlogs();
     } catch {
@@ -140,10 +145,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     id: string,
     title: string,
     content: string,
-    tags: string[]
+    tags: string[],
+    image: string
   ) => {
     try {
-      await api.put(`/blogs/${id}`, { title, content, tags });
+      await api.put(`/blogs/${id}`, { title, content, tags, image });
       toast.success("Blog updated");
       fetchBlogs();
     } catch {

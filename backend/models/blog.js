@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const blogSchema = new mongoose.Schema({
   title: {
@@ -12,10 +12,14 @@ const blogSchema = new mongoose.Schema({
   },
   author: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User', 
+    ref: "User",
     required: true,
   },
   tags: [String],
+  image: {
+    type: String,
+    required: true,
+  },
   createdAt: {
     type: Date,
     default: Date.now,
@@ -23,10 +27,9 @@ const blogSchema = new mongoose.Schema({
   updatedAt: Date,
 });
 
-blogSchema.pre('save', function (next) {
+blogSchema.pre("save", function (next) {
   this.updatedAt = Date.now();
   next();
 });
 
-module.exports = mongoose.model('Blog', blogSchema);
-
+module.exports = mongoose.model("Blog", blogSchema);

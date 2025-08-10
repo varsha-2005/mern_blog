@@ -92,10 +92,10 @@ const BlogCard = ({ blog }: BlogCardProps) => {
         </div>
 
         {/* Featured Image Placeholder */}
-        {blog.imageUrl ? (
+        {blog.image ? (
           <div className="h-48 bg-gray-100 overflow-hidden">
             <img
-              src={blog.imageUrl}
+              src={blog.image}
               alt={blog.title}
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />

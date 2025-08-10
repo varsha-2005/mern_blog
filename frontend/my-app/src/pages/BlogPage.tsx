@@ -130,6 +130,16 @@ const BlogPage = () => {
               {blog.title}
             </h1>
 
+            <div className="my-4 w-full h flex items-center justify-center h-[500px]">
+              <img
+                src={blog.image}
+                alt="Blog"
+                className="mt-2  rounded shadow w-full h-full object-fill"
+                onError={(e) => (e.currentTarget.style.display = "none")}
+              />  
+              
+            </div>
+
             <div className="flex flex-wrap gap-2 mb-6">
               {blog.tags?.map((tag, index) => (
                 <span
