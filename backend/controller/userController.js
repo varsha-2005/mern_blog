@@ -53,11 +53,7 @@ const loginUser = async (req, res) => {
 
 const getUser = async (req, res) => {
   try {
-    // expecting auth middleware to set req.userId
-    const userId = req.user || (req.user && req.user.id);
-    if (!userId) return res.status(401).json({ message: "Unauthorized" });
-
-    const user = await User.findById(userId).select("-password");
+    const user = await User.findById(req.user).select("-password");
     if (!user) return res.status(404).json({ message: "User not found" });
 
     res.status(200).json(user);
@@ -66,7 +62,6 @@ const getUser = async (req, res) => {
     return res.status(500).json({ message: "Server error" });
   }
 };
-
 
 // controller/userController.ts
 const updateProfile = async (req, res) => {
@@ -84,12 +79,14 @@ const updateProfile = async (req, res) => {
     if (newPassword) {
       const isMatch = await bcrypt.compare(currentPassword, user.password);
       if (!isMatch) {
-        return res.status(400).json({ message: "Current password is incorrect" });
+        return res
+          .status(400)
+          .json({ message: "Current password is incorrect" });
       }
       const hashedPassword = await bcrypt.hash(newPassword, 10);
       user.password = hashedPassword;
     }
-    console.log(password , newPassword, user.password,);
+    console.log(password, newPassword, user.password);
 
     await user.save();
 
@@ -101,6 +98,5 @@ const updateProfile = async (req, res) => {
     return res.status(500).json({ message: "Server error" });
   }
 };
-
 
 module.exports = { registerUser, loginUser, getUser, updateProfile };

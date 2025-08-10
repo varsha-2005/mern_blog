@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { fadeInUp } from '../utils/Animation';
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { fadeInUp } from "../utils/Animation";
 import { useApp } from "../store/Context";
 
 interface CommentListProps {
@@ -44,7 +44,9 @@ const StarRatingDisplay = ({ rating }: { rating: number }) => {
       {[1, 2, 3, 4, 5].map((star) => (
         <span
           key={star}
-          className={`text-xl ${star <= rating ? 'text-yellow-400' : 'text-gray-200'}`}
+          className={`text-xl ${
+            star <= rating ? "text-yellow-400" : "text-gray-200"
+          }`}
         >
           ★
         </span>
@@ -56,14 +58,14 @@ const StarRatingDisplay = ({ rating }: { rating: number }) => {
   );
 };
 
-const CommentList = ({ comments = [], blogId }: CommentListProps) => {
+const CommentList = ({ comments, blogId }: CommentListProps) => {
   const { user, deleteComment, updateComment } = useApp();
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
-  const [editedContent, setEditedContent] = useState('');
+  const [editedContent, setEditedContent] = useState("");
   const [editedRating, setEditedRating] = useState(0);
 
   const getAuthorId = (author: any) =>
-    typeof author === 'string' ? author : author?._id || author?.id;
+    typeof author === "string" ? author : author?._id || author?.id;
 
   const isOwner = (commentAuthor: any) =>
     user?._id && getAuthorId(commentAuthor) === user._id;
@@ -76,13 +78,13 @@ const CommentList = ({ comments = [], blogId }: CommentListProps) => {
 
   const cancelEditing = () => {
     setEditingCommentId(null);
-    setEditedContent('');
+    setEditedContent("");
     setEditedRating(0);
   };
 
   const saveEdit = async (commentId: string) => {
-    if (editedContent.trim() === '') return;
-    await updateComment(commentId, editedContent, editedRating);
+    if (editedContent.trim() === "") return;
+    await updateComment(commentId, editedContent, editedRating, blogId);
     cancelEditing();
   };
 
@@ -103,25 +105,25 @@ const CommentList = ({ comments = [], blogId }: CommentListProps) => {
           initial="hidden"
           animate="visible"
           variants={fadeInUp}
-          whileHover={{ boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+          whileHover={{ boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)" }}
         >
           <div className="p-5">
             {/* Comment Header */}
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-100 to-purple-100 flex items-center justify-center">
                 <span className="font-medium text-indigo-600">
-                  {comment.author?.name?.charAt(0).toUpperCase() || 'U'}
+                  {comment.author?.name?.charAt(0).toUpperCase() || "U"}
                 </span>
               </div>
               <div>
                 <h4 className="font-medium text-gray-800">
-                  {comment.author?.name || 'Anonymous'}
+                  {comment.author?.name || "Anonymous"}
                 </h4>
                 <p className="text-xs text-gray-500">
-                  {new Date(comment.createdAt).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric',
+                  {new Date(comment.createdAt).toLocaleDateString("en-US", {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
                   })}
                 </p>
               </div>
@@ -162,8 +164,10 @@ const CommentList = ({ comments = [], blogId }: CommentListProps) => {
               </div>
             ) : (
               <div className="space-y-2">
-                <p className="text-gray-700 leading-relaxed">{comment.content}</p>
-                {typeof comment.star === 'number' && (
+                <p className="text-gray-700 leading-relaxed">
+                  {comment.content}
+                </p>
+                {typeof comment.star === "number" && (
                   <StarRatingDisplay rating={comment.star} />
                 )}
               </div>
@@ -171,7 +175,7 @@ const CommentList = ({ comments = [], blogId }: CommentListProps) => {
 
             {/* Action Buttons */}
             {isOwner(comment.author) && editingCommentId !== comment._id && (
-              <motion.div 
+              <motion.div
                 className="flex gap-4 mt-4 pt-3 border-t border-gray-100"
                 initial={{ opacity: 0.7 }}
                 whileHover={{ opacity: 1 }}
@@ -198,7 +202,7 @@ const CommentList = ({ comments = [], blogId }: CommentListProps) => {
                   Edit
                 </motion.button>
                 <motion.button
-                  onClick={() => deleteComment(comment._id)}
+                  onClick={() => deleteComment(comment._id, blogId)}
                   whileHover={{ x: 2 }}
                   className="text-red-600 hover:text-red-800 font-medium flex items-center text-sm"
                 >

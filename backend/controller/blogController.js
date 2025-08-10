@@ -1,3 +1,4 @@
+const { log } = require("console");
 const Blog = require("../models/blog");
 
 const createBlog = async (req, res) => {
@@ -7,7 +8,7 @@ const createBlog = async (req, res) => {
       title,
       content,
       tags,
-      author: req.user, 
+      author: req.user,
     });
     await newBlog.save();
     res.status(201).json(newBlog);
@@ -27,7 +28,10 @@ const getAllBlogs = async (req, res) => {
 
 const getBlogById = async (req, res) => {
   try {
-    const blog = await Blog.findById(req.params.id).populate("author", "name email");
+    const blog = await Blog.findById(req.params.id).populate(
+      "author",
+      "name email"
+    );
     if (!blog) return res.status(404).json({ message: "Blog not found" });
     res.status(200).json(blog);
   } catch (err) {
@@ -44,7 +48,9 @@ const updateBlog = async (req, res) => {
     if (!blog) return res.status(404).json({ message: "Blog not found" });
 
     if (blog.author.toString() !== req.user) {
-      return res.status(403).json({ message: "Not authorized to update this blog" });
+      return res
+        .status(403)
+        .json({ message: "Not authorized to update this blog" });
     }
 
     const { title, content, tags } = req.body;
@@ -65,12 +71,15 @@ const deleteBlog = async (req, res) => {
     if (!blog) return res.status(404).json({ message: "Blog not found" });
 
     if (blog.author.toString() !== req.user) {
-      return res.status(403).json({ message: "Not authorized to delete this blog" });
+      return res
+        .status(403)
+        .json({ message: "Not authorized to delete this blog" });
     }
 
     await blog.deleteOne();
     res.status(200).json({ message: "Blog deleted successfully" });
   } catch (err) {
+    console.log("Error while deleting blog:", err);
     res.status(500).json({ message: "Server error while deleting blog" });
   }
 };

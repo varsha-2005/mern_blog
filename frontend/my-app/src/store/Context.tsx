@@ -27,29 +27,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Attach token to axios
-  // Attach token & restore user
+  // Attach token to axios & restore user
   useEffect(() => {
     if (token) {
       api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
       localStorage.setItem("token", token);
-
-      // Restore user if not already set
-      if (!user) {
-        getCurrentUser();
-      }
+      getCurrentUser();
     }
   }, [token]);
 
+  // Always fetch blogs on mount and when token changes
+  useEffect(() => {
+    fetchBlogs();
+  }, [token]);
 
   // ========== AUTH ==========
   const getCurrentUser = async () => {
     try {
       const { data } = await api.get("/users/auth/me");
       setUser(data);
-    } catch {
-      logout();
-    }
+    } catch {}
   };
 
   const login = async (email: string, password: string) => {
@@ -70,11 +67,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-
   const register = async (name: string, email: string, password: string) => {
     setIsLoading(true);
     try {
-      const { data } = await api.post("/users/register", { name, email, password });
+      const { data } = await api.post("/users/register", {
+        name,
+        email,
+        password,
+      });
       setToken(data.token);
       setUser(data.user);
       toast.success("Registration successful");
@@ -107,9 +107,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         newPassword,
       });
 
-      setUser((prev) =>
-        prev ? { ...prev, name: data.name } : prev
-      );
+      setUser((prev) => (prev ? { ...prev, name: data.name } : prev));
 
       toast.success("Profile updated successfully");
     } catch (err: any) {
@@ -117,9 +115,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       toast.error(msg);
     }
   };
-
-
-
 
   // ========== BLOGS ==========
   const fetchBlogs = async () => {
@@ -141,7 +136,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const updateBlog = async (id: string, title: string, content: string, tags: string[]) => {
+  const updateBlog = async (
+    id: string,
+    title: string,
+    content: string,
+    tags: string[]
+  ) => {
     try {
       await api.put(`/blogs/${id}`, { title, content, tags });
       toast.success("Blog updated");
@@ -179,7 +179,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       const { data } = await api.post(`/comments/${blogId}`, { content, star });
       toast.success("Comment added");
       await fetchComments(blogId);
-      console.log(data)
+      console.log(data);
       return data;
     } catch (err: any) {
       const msg = err.response?.data?.message || "Failed to add comment";
@@ -188,23 +188,28 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const updateComment = async (commentId: string, content: string, star: number, blogId?: string) => {
+  const updateComment = async (
+    commentId: string,
+    content: string,
+    star: number,
+    blogId?: string
+  ) => {
     try {
       await api.put(`/comments/update/${commentId}`, { content, star });
-      toast.success("Comment updated");
       if (blogId) {
         await fetchComments(blogId);
       }
+      toast.success("Comment updated");
     } catch {
       toast.error("Failed to update comment");
     }
   };
 
-  const deleteComment = async (commentId: string) => {
+  const deleteComment = async (commentId: string, blogId: string) => {
     try {
       await api.delete(`/comments/delete/${commentId}`);
       toast.success("Comment deleted");
-      await fetchComments(commentId);
+      await fetchComments(blogId); // Use the correct blogId here
     } catch {
       toast.error("Failed to delete comment");
     }

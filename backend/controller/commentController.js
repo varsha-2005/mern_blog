@@ -9,7 +9,9 @@ const createComment = async (req, res) => {
 
     // Validate content
     if (!content || typeof content !== "string" || content.trim() === "") {
-      return res.status(400).json({ message: "Content is required and must be a non-empty string." });
+      return res.status(400).json({
+        message: "Content is required and must be a non-empty string.",
+      });
     }
 
     // Validate blogId
@@ -22,10 +24,14 @@ const createComment = async (req, res) => {
     if (star !== undefined) {
       parsedStar = parseInt(star);
       if (isNaN(parsedStar)) {
-        return res.status(400).json({ message: "Star rating must be a number." });
+        return res
+          .status(400)
+          .json({ message: "Star rating must be a number." });
       }
       if (parsedStar < 1 || parsedStar > 5) {
-        return res.status(400).json({ message: "Star rating must be between 1 and 5." });
+        return res
+          .status(400)
+          .json({ message: "Star rating must be between 1 and 5." });
       }
     }
 
@@ -54,7 +60,9 @@ const createComment = async (req, res) => {
     res.status(201).json(comment);
   } catch (err) {
     console.error("createComment error:", err);
-    res.status(500).json({ message: "An error occurred while adding the comment." });
+    res
+      .status(500)
+      .json({ message: "An error occurred while adding the comment." });
   }
 };
 
@@ -82,7 +90,9 @@ const updateComment = async (req, res) => {
     }
 
     if (comment.author.toString() !== req.user) {
-      return res.status(403).json({ message: "Not authorized to edit this comment" });
+      return res
+        .status(403)
+        .json({ message: "Not authorized to edit this comment" });
     }
 
     // Update content
@@ -92,20 +102,22 @@ const updateComment = async (req, res) => {
 
     // Update star rating
     if (req.body.star !== undefined) {
-      const parsedStar = Number(req.body.star); 
+      const parsedStar = Number(req.body.star);
       if (!isNaN(parsedStar) && parsedStar >= 1 && parsedStar <= 5) {
         comment.star = parsedStar;
       } else {
-        return res.status(400).json({ message: "Star rating must be between 1 and 5." });
+        return res
+          .status(400)
+          .json({ message: "Star rating must be between 1 and 5." });
       }
     }
-
 
     await comment.save();
     await comment.populate("author", "name email");
 
     res.status(200).json(comment);
   } catch (err) {
+    console.error("updateComment error:", err);
     res.status(500).json({ message: "Server error while updating comment" });
   }
 };
@@ -119,7 +131,9 @@ const deleteComment = async (req, res) => {
     }
 
     if (comment.author.toString() !== req.user) {
-      return res.status(403).json({ message: "Not authorized to delete this comment" });
+      return res
+        .status(403)
+        .json({ message: "Not authorized to delete this comment" });
     }
 
     await comment.deleteOne();
